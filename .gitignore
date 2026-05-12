@@ -1,0 +1,27 @@
+# .NET
+bin/
+obj/
+out/
+*.user
+*.useroscache
+*.sln.Blink
+*.suo
+
+# C/C++
+*.o
+*.so
+*.dll
+*.exe
+*.a
+*.out
+*.pdb
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
