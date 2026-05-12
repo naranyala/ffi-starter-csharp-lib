@@ -1,4 +1,5 @@
 using ffi_starter_csharp_lib.Core;
+using System.Runtime.InteropServices;
 
 namespace ffi_starter_csharp_lib.Services;
 
@@ -14,8 +15,16 @@ public class SystemServiceProvider
     
     public string GetHostname()
     {
-        var sb = new System.Text.StringBuilder(256);
-        NativeMethods.GetHostname(sb, sb.Capacity);
-        return sb.ToString();
+        int maxLen = 256;
+        IntPtr buffer = Marshal.AllocHGlobal(maxLen);
+        try
+        {
+            NativeMethods.GetHostname(buffer, maxLen);
+            return Marshal.PtrToStringAnsi(buffer) ?? "unknown";
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
     }
 }

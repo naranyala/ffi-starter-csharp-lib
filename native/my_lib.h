@@ -17,6 +17,9 @@ typedef struct {
     float value;
 } Data;
 
+typedef void (*NotificationCallback)(const char* message);
+
+EXPORT const char* get_version();
 EXPORT int add(int a, int b);
 EXPORT void hello();
 EXPORT void print_message(const char* msg);
@@ -24,10 +27,7 @@ EXPORT void move_point(Point* p, int dx, int dy);
 EXPORT Data* create_data(int id, float value);
 EXPORT void destroy_data(Data* d);
 
-// System API Expositions
-EXPORT int get_process_id();
-EXPORT long get_system_uptime();
-EXPORT long get_total_ram();
-EXPORT long get_free_ram();
+EXPORT void register_callback(NotificationCallback cb);
+EXPORT void trigger_native_event(const char* event_msg);
 
 #endif

@@ -1,52 +1,81 @@
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
 using System.Text;
 using ffi_starter_csharp_lib.Core.Models;
 
 namespace ffi_starter_csharp_lib.Core;
 
-internal static class NativeMethods
+public delegate void NativeNotificationCallback([MarshalAs(UnmanagedType.LPStr)] string message);
+
+public class NativeDataHandle : SafeHandle
+{
+    public NativeDataHandle(IntPtr handle) : base(IntPtr.Zero, true) 
+    {
+        SetHandle(handle);
+    }
+
+    public override bool IsInvalid => handle == IntPtr.Zero;
+
+    protected override bool ReleaseHandle()
+    {
+        NativeMethods.DestroyData(handle);
+        return true;
+    }
+}
+
+internal static partial class NativeMethods
 {
     private const string LibName = "my_lib";
 
-    [DllImport(LibName, EntryPoint = "add")]
-    public static extern int Add(int a, int b);
+    [LibraryImport(LibName, EntryPoint = "get_version")]
+    public static partial IntPtr GetVersion();
 
-    [DllImport(LibName, EntryPoint = "hello")]
-    public static extern void Hello();
+    [LibraryImport(LibName, EntryPoint = "add")]
+    public static partial int Add(int a, int b);
 
-    [DllImport(LibName, EntryPoint = "print_message")]
-    public static extern void PrintMessage(string? msg);
+    [LibraryImport(LibName, EntryPoint = "hello")]
+    public static partial void Hello();
 
-    [DllImport(LibName, EntryPoint = "move_point")]
-    public static extern void MovePoint(ref Point p, int dx, int dy);
+    [LibraryImport(LibName, EntryPoint = "print_message", StringMarshalling = StringMarshalling.Utf8)]
+    public static partial void PrintMessage(string? msg);
 
-    [DllImport(LibName, EntryPoint = "create_data")]
-    public static extern IntPtr CreateData(int id, float value);
+    [LibraryImport(LibName, EntryPoint = "move_point")]
+    public static partial void MovePoint(ref Point p, int dx, int dy);
 
-    [DllImport(LibName, EntryPoint = "destroy_data")]
-    public static extern void DestroyData(IntPtr d);
+    [LibraryImport(LibName, EntryPoint = "create_data")]
+    public static partial IntPtr CreateData(int id, float value);
 
-    [DllImport(LibName, EntryPoint = "get_process_id")]
-    public static extern int GetProcessId();
+    [LibraryImport(LibName, EntryPoint = "destroy_data")]
+    public static partial void DestroyData(IntPtr d);
 
-    [DllImport(LibName, EntryPoint = "get_system_uptime")]
-    public static extern long GetSystemUptime();
+    [LibraryImport(LibName, EntryPoint = "register_callback")]
+    public static partial void RegisterCallback(IntPtr callback);
 
-    [DllImport(LibName, EntryPoint = "get_total_ram")]
-    public static extern long GetTotalRam();
+    [LibraryImport(LibName, EntryPoint = "trigger_native_event", StringMarshalling = StringMarshalling.Utf8)]
+    public static partial void TriggerNativeEvent(string eventMsg);
 
-    [DllImport(LibName, EntryPoint = "get_free_ram")]
-    public static extern long GetFreeRam();
+    [LibraryImport(LibName, EntryPoint = "get_process_id")]
+    public static partial int GetProcessId();
 
-    [DllImport(LibName, EntryPoint = "get_current_user_id")]
-    public static extern int GetCurrentUserId();
+    [LibraryImport(LibName, EntryPoint = "get_system_uptime")]
+    public static partial long GetSystemUptime();
 
-    [DllImport(LibName, EntryPoint = "get_cpu_count")]
-    public static extern int GetCpuCount();
+    [LibraryImport(LibName, EntryPoint = "get_total_ram")]
+    public static partial long GetTotalRam();
 
-    [DllImport(LibName, EntryPoint = "get_disk_free_space")]
-    public static extern long GetDiskFreeSpace(string path);
+    [LibraryImport(LibName, EntryPoint = "get_free_ram")]
+    public static partial long GetFreeRam();
 
-    [DllImport(LibName, EntryPoint = "get_hostname")]
-    public static extern void GetHostname(StringBuilder buffer, int maxLen);
+    [LibraryImport(LibName, EntryPoint = "get_current_user_id")]
+    public static partial int GetCurrentUserId();
+
+    [LibraryImport(LibName, EntryPoint = "get_cpu_count")]
+    public static partial int GetCpuCount();
+
+    [LibraryImport(LibName, EntryPoint = "get_disk_free_space", StringMarshalling = StringMarshalling.Utf8)]
+    public static partial long GetDiskFreeSpace(string path);
+
+    // LibraryImport does not support StringBuilder. We use an IntPtr for the buffer.
+    [LibraryImport(LibName, EntryPoint = "get_hostname")]
+    public static partial void GetHostname(IntPtr buffer, int maxLen);
 }

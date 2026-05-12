@@ -2,8 +2,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
-#include <sys/sysinfo.h>
+
+const char* get_version() {
+    return "1.0.0";
+}
 
 int add(int a, int b) {
     return a + b;
@@ -40,30 +42,14 @@ void destroy_data(Data* d) {
     free(d);
 }
 
-int get_process_id() {
-    return (int)getpid();
+static NotificationCallback global_callback = NULL;
+
+void register_callback(NotificationCallback cb) {
+    global_callback = cb;
 }
 
-long get_system_uptime() {
-    struct sysinfo info;
-    if (sysinfo(&info) == 0) {
-        return info.uptime;
+void trigger_native_event(const char* event_msg) {
+    if (global_callback) {
+        global_callback(event_msg);
     }
-    return -1;
-}
-
-long get_total_ram() {
-    struct sysinfo info;
-    if (sysinfo(&info) == 0) {
-        return (long)info.totalram * info.mem_unit;
-    }
-    return -1;
-}
-
-long get_free_ram() {
-    struct sysinfo info;
-    if (sysinfo(&info) == 0) {
-        return (long)info.freeram * info.mem_unit;
-    }
-    return -1;
 }
